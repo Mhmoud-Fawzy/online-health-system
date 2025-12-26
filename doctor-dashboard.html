@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - Online Health System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-name {
+            font-size: 16px;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            color: #666;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .appointments-list {
+            list-style: none;
+        }
+
+        .appointment-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .appointment-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .appointment-item p {
+            color: #666;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+            margin-right: 8px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-completed {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-complete {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: #138496;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 12px 30px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .patients-list {
+            list-style: none;
+        }
+
+        .patient-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .patient-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .patient-item p {
+            color: #666;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-brand">Online Health System</div>
+        <div class="navbar-user">
+            <span class="user-name" id="userName">Welcome</span>
+            <button class="btn-logout" id="logoutBtn">Log Out</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1 id="welcomeMessage">Welcome to Your Dashboard</h1>
+            <p>Manage your appointments and patient records</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="appointments">Appointments</button>
+            <button class="tab-btn" data-tab="patients">My Patients</button>
+        </div>
+
+        <div id="appointments" class="tab-content active">
+            <div class="card">
+                <h2>Patient Appointments</h2>
+                <ul class="appointments-list" id="appointmentsList"></ul>
+            </div>
+        </div>
+
+        <div id="patients" class="tab-content">
+            <div class="card">
+                <h2>My Patients</h2>
+                <ul class="patients-list" id="patientsList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="prescriptionModal" class="modal">
+        <div class="modal-content">
+            <h2>Add Prescription & Medical Record</h2>
+            <div id="modalMessage" class="message"></div>
+            <div class="form-group">
+                <label>Patient Name</label>
+                <input type="text" id="modalPatientName" disabled>
+            </div>
+            <div class="form-group">
+                <label for="diagnosis">Diagnosis</label>
+                <input type="text" id="diagnosis" placeholder="Enter diagnosis">
+            </div>
+            <div class="form-group">
+                <label for="prescription">Prescription</label>
+                <textarea id="prescription" rows="3" placeholder="Enter prescription details"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="notes">Additional Notes</label>
+                <textarea id="notes" rows="3" placeholder="Enter any additional notes"></textarea>
+            </div>
+            <button class="btn btn-primary" id="savePrescriptionBtn">Save Record</button>
+            <button class="btn btn-secondary" id="closeModalBtn">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        class DataManager {
+            static getCurrentUser() {
+                return JSON.parse(localStorage.getItem('currentUser') || 'null');
+            }
+            
+            static getAppointments() {
+                return JSON.parse(localStorage.getItem('appointments') || '[]');
+            }
+            
+            static saveAppointments(appointments) {
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+            }
+            
+            static getMedicalRecords() {
+                return JSON.parse(localStorage.getItem('medicalRecords') || '[]');
+            }
+            
+            static saveMedicalRecords(records) {
+                localStorage.setItem('medicalRecords', JSON.stringify(records));
+            }
+            
+            static getUsers() {
+                return JSON.parse(localStorage.getItem('users') || '[]');
+            }
+        }
+
+        const currentUser = DataManager.getCurrentUser();
+        if (!currentUser || currentUser.role !== 'doctor') {
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('userName').textContent = `Dr. ${currentUser.name}`;
+        document.getElementById('welcomeMessage').textContent = `Welcome, Dr. ${currentUser.name}!`;
+
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        });
+
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabName = this.getAttribute('data-tab');
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+                
+                if (tabName === 'appointments') {
+                    loadAppointments();
+                } else if (tabName === 'patients') {
+                    loadPatients();
+                }
+            });
+        });
+
+        function loadAppointments() {
+            const appointments = DataManager.getAppointments();
+            const doctorAppointments = appointments.filter(a => a.doctorId === currentUser.id);
+            const list = document.getElementById('appointmentsList');
+            
+            list.innerHTML = '';
+            
+            if (doctorAppointments.length === 0) {
+                list.innerHTML = '<div class="empty-state">No appointments scheduled.</div>';
+                return;
+            }
+            
+            doctorAppointments.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            doctorAppointments.forEach(apt => {
+                const li = document.createElement('li');
+                li.className = 'appointment-item';
+                li.innerHTML = `
+                    <h3>${apt.patientName}</h3>
+                    <p><strong>Date:</strong> ${apt.date} at ${apt.time}</p>
+                    <p><strong>Reason:</strong> ${apt.reason}</p>
+                    <span class="status-badge status-${apt.status}">${apt.status.toUpperCase()}</span>
+                    ${apt.status === 'pending' ? `<button class="btn btn-success" onclick="confirmAppointment('${apt.id}')">Confirm</button>` : ''}
+                    ${apt.status === 'confirmed' ? `<button class="btn btn-complete" onclick="completeAppointment('${apt.id}')">Complete & Add Record</button>` : ''}
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        window.confirmAppointment = function(appointmentId) {
+            const appointments = DataManager.getAppointments();
+            const index = appointments.findIndex(a => a.id === appointmentId);
+            
+            if (index !== -1) {
+                appointments[index].status = 'confirmed';
+                DataManager.saveAppointments(appointments);
+                loadAppointments();
+            }
+        };
+
+        let currentAppointment = null;
+
+        window.completeAppointment = function(appointmentId) {
+            const appointments = DataManager.getAppointments();
+            currentAppointment = appointments.find(a => a.id === appointmentId);
+            
+            if (currentAppointment) {
+                document.getElementById('modalPatientName').value = currentAppointment.patientName;
+                document.getElementById('diagnosis').value = '';
+                document.getElementById('prescription').value = '';
+                document.getElementById('notes').value = '';
+                document.getElementById('prescriptionModal').classList.add('show');
+            }
+        };
+
+        document.getElementById('closeModalBtn').addEventListener('click', function() {
+            document.getElementById('prescriptionModal').classList.remove('show');
+            currentAppointment = null;
+        });
+
+        document.getElementById('savePrescriptionBtn').addEventListener('click', function() {
+            const diagnosis = document.getElementById('diagnosis').value.trim();
+            const prescription = document.getElementById('prescription').value.trim();
+            const notes = document.getElementById('notes').value.trim();
+            const message = document.getElementById('modalMessage');
+            
+            if (!diagnosis || !prescription) {
+                message.textContent = 'Please fill in diagnosis and prescription';
+                message.className = 'message error show';
+                return;
+            }
+            
+            const record = {
+                id: 'rec_' + Date.now(),
+                patientId: currentAppointment.patientId,
+                patientName: currentAppointment.patientName,
+                doctorId: currentUser.id,
+                doctorName: currentUser.name,
+                appointmentId: currentAppointment.id,
+                date: currentAppointment.date,
+                diagnosis: diagnosis,
+                prescription: prescription,
+                notes: notes,
+                createdAt: new Date().toISOString()
+            };
+            
+            const records = DataManager.getMedicalRecords();
+            records.push(record);
+            DataManager.saveMedicalRecords(records);
+            
+            const appointments = DataManager.getAppointments();
+            const index = appointments.findIndex(a => a.id === currentAppointment.id);
+            if (index !== -1) {
+                appointments[index].status = 'completed';
+                DataManager.saveAppointments(appointments);
+            }
+            
+            document.getElementById('prescriptionModal').classList.remove('show');
+            loadAppointments();
+            currentAppointment = null;
+        });
+
+        function loadPatients() {
+            const records = DataManager.getMedicalRecords();
+            const appointments = DataManager.getAppointments();
+            const users = DataManager.getUsers();
+            
+            const doctorAppointments = appointments.filter(a => a.doctorId === currentUser.id);
+            const patientIds = [...new Set(doctorAppointments.map(a => a.patientId))];
+            
+            const list = document.getElementById('patientsList');
+            list.innerHTML = '';
+            
+            if (patientIds.length === 0) {
+                list.innerHTML = '<div class="empty-state">No patients yet.</div>';
+                return;
+            }
+            
+            patientIds.forEach(patientId => {
+                const patient = users.find(u => u.id === patientId);
+                if (!patient) return;
+                
+                const patientRecords = records.filter(r => r.patientId === patientId && r.doctorId === currentUser.id);
+                const patientAppointments = doctorAppointments.filter(a => a.patientId === patientId);
+                
+                const li = document.createElement('li');
+                li.className = 'patient-item';
+                li.innerHTML = `
+                    <h3>${patient.name}</h3>
+                    <p><strong>Email:</strong> ${patient.email}</p>
+                    <p><strong>Phone:</strong> ${patient.phone || 'Not provided'}</p>
+                    <p><strong>Total Appointments:</strong> ${patientAppointments.length}</p>
+                    <p><strong>Medical Records:</strong> ${patientRecords.length}</p>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        loadAppointments();
+    </script>
+</body>
+</html>

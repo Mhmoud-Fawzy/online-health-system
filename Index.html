@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Health System - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-box">
+            <div class="header">
+                <h1>Online Health System</h1>
+                <p>Welcome back! Please login to your account</p>
+            </div>
+            
+            <div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password">
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Login As</label>
+                    <select id="role">
+                        <option value="">Select Role</option>
+                        <option value="patient">Patient</option>
+                        <option value="doctor">Doctor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                
+                <button type="button" id="loginBtn" class="btn btn-primary">Login</button>
+                
+                <div class="form-footer">
+                    <p>Don't have an account? <a href="register.html">Register here</a></p>
+                </div>
+            </div>
+            
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Data Storage Management
+        class DataManager {
+            static initializeStorage() {
+                if (!localStorage.getItem('users')) {
+                    const defaultAdmin = {
+                        id: 'admin1',
+                        name: 'System Admin',
+                        email: 'admin@gmail.com',
+                        password: '123123',
+                        role: 'admin',
+                        approved: true,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    localStorage.setItem('users', JSON.stringify([defaultAdmin]));
+                }
+                
+                if (!localStorage.getItem('appointments')) {
+                    localStorage.setItem('appointments', JSON.stringify([]));
+                }
+                
+                if (!localStorage.getItem('medicalRecords')) {
+                    localStorage.setItem('medicalRecords', JSON.stringify([]));
+                }
+                
+                if (!localStorage.getItem('schedules')) {
+                    localStorage.setItem('schedules', JSON.stringify([]));
+                }
+            }
+            
+            static getUsers() {
+                return JSON.parse(localStorage.getItem('users') || '[]');
+            }
+            
+            static saveUsers(users) {
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            static getCurrentUser() {
+                return JSON.parse(localStorage.getItem('currentUser') || 'null');
+            }
+            
+            static setCurrentUser(user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+            }
+            
+            static clearCurrentUser() {
+                localStorage.removeItem('currentUser');
+            }
+        }
+
+        // Initialize storage
+        DataManager.initializeStorage();
+
+        // Authentication
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            const errorMessage = document.getElementById('errorMessage');
+            
+            errorMessage.classList.remove('show');
+            
+            if (!email || !password || !role) {
+                errorMessage.textContent = 'Please fill in all fields';
+                errorMessage.classList.add('show');
+                return;
+            }
+            
+            const users = DataManager.getUsers();
+            const user = users.find(u => 
+                u.email.toLowerCase() === email.toLowerCase() && 
+                u.password === password && 
+                u.role === role
+            );
+            
+            if (!user) {
+                errorMessage.textContent = 'Invalid credentials or role';
+                errorMessage.classList.add('show');
+                return;
+            }
+            
+            if (role === 'doctor' && !user.approved) {
+                errorMessage.textContent = 'Your account is pending admin approval';
+                errorMessage.classList.add('show');
+                return;
+            }
+            
+            DataManager.setCurrentUser(user);
+            
+            switch (role) {
+                case 'patient':
+                    window.location.href = 'patient-dashboard.html';
+                    break;
+                case 'doctor':
+                    window.location.href = 'doctor-dashboard.html';
+                    break;
+                case 'admin':
+                    window.location.href = 'admin-dashboard.html';
+                    break;
+            }
+        });
+
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('loginBtn').click();
+            }
+        });
+    </script>
+</body>
+</html>
